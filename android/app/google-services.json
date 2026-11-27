@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "634142770851",
+    "project_id": "flutter-firebase-59a40",
+    "storage_bucket": "flutter-firebase-59a40.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:634142770851:android:4fef519aee656eb95ea116",
+        "android_client_info": {
+          "package_name": "com.example.flutter_firebase"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_aQYAdLoWY6EXazDPQiUIaf_OztW8Af4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:634142770851:android:299de561aa7b9af75ea116",
+        "android_client_info": {
+          "package_name": "com.example.segundaevaluacion"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_aQYAdLoWY6EXazDPQiUIaf_OztW8Af4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:634142770851:android:e742d75702455f125ea116",
+        "android_client_info": {
+          "package_name": "com.example.senal_vial_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_aQYAdLoWY6EXazDPQiUIaf_OztW8Af4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
