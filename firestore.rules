@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /senaleticas/{id} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.id is string
+        && request.resource.data.codigoQR is string
+        && request.resource.data.nombre is string
+        && request.resource.data.ubicacionTexto is string
+        && request.resource.data.estadoActual in ['Bueno', 'Regular', 'Malo'];
+      allow delete: if false;
+    }
+
+    match /inspecciones/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.senaleticaId is string
+        && request.resource.data.tecnicoUid == request.auth.uid
+        && request.resource.data.estadoConservacion in ['Bueno', 'Regular', 'Malo']
+        && request.resource.data.observacion is string
+        && request.resource.data.recomendacion is string
+        && request.resource.data.fotoPath is string
+        && request.resource.data.fotoUrl is string;
+      allow update, delete: if false;
+    }
+  }
+}
