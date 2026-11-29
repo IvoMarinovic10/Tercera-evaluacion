@@ -1,74 +1,84 @@
 # Señal Vial
 
-Aplicación Android Flutter para que técnicos autenticados consulten señaléticas, las identifiquen mediante QR y registren inspecciones con fotografías.
+Aplicación móvil Android desarrollada en Flutter para que técnicos autenticados consulten señaléticas, las identifiquen mediante códigos QR y registren inspecciones en terreno con evidencia fotográfica persistida en Firebase.
 
-## Alcance
-Incluye RF-28 a RF-35, RF-37, RF-43 y RF-45. Excluye operación offline, sincronización, generación/reemplazo de QR y estados de sincronización.
+## Alcance implementado y exclusiones
+- **Implementado:** RF-28 (autenticación), RF-29 (consulta de señaléticas), RF-30 (creación de señaléticas desde terreno), RF-31/RF-32 (captura y asociación de fotografías), RF-33/RF-43 (escaneo QR), RF-34 (registro de inspecciones), RF-35 (actualización de conservación: Bueno, Regular, Malo), RF-37 (observaciones y recomendaciones) y RF-45 (historial ordenado descendente).
+- **Excluido por alcance:** RF-38 (operación sin conexión), RF-39 (sincronización), RF-40 (estado de sincronización), RF-41/RF-42 (generación/descarga de QR) y RF-46 (reemplazo/desactivación de QR).
 
-## Tecnologías
-- Flutter/Dart
-- Firebase Authentication
-- Cloud Firestore
-- Firebase Storage
-- `provider`
-- `mobile_scanner`
-- `image_picker`
+## Tecnologías y justificación de dependencias
+- **Flutter / Dart** (`sdk: ^3.14.0`): interfaz móvil Android y lógica de negocio.
+- **Firebase (`firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_storage`)**: autenticación de técnicos, base de datos documental y almacenamiento de fotografías.
+- **`provider` (`^6.1.2`)**: gestión de estado centralizada fuera de las vistas (`SenalProvider`).
+- **`mobile_scanner` (`^6.0.2`)**: lectura de códigos QR en tiempo real mediante la cámara del dispositivo.
+- **`image_picker` (`^1.1.2`)**: captura fotográfica real con la cámara y vista previa antes de subir a Storage.
 
-## Requisitos
-- Flutter compatible con el SDK declarado en `pubspec.yaml`.
-- Android SDK/JDK 17.
-- Proyecto Firebase Android registrado.
-- Cuenta de prueba en Firebase Authentication.
-- Dispositivo o emulador con cámara para QR y fotografías.
+## Estructura del repositorio
+```text
+senal_vial_app/
+├── lib/
+│   ├── app/                 # navegación, configuración, tema corporativo
+│   ├── features/
+│   │   ├── auth/            # inicio de sesión
+│   │   ├── senaleticas/     # listado, creación y ficha de detalle
+│   │   ├── qr_scanner/      # lectura QR con cámara
+│   │   └── inspecciones/    # formulario de inspección y fotografía
+│   ├── data/                # modelos tipados y servicios Firebase
+│   └── shared/              # provider y widgets reutilizables
+├── specs/                   # especificaciones SDD (00-context.md a 08-release.md)
+├── docs/                    # evidencias por hito y ficha Google Play
+├── assets/
+│   └── store_listing/       # icono 512x512, feature graphic 1024x500 y capturas
+├── test/                    # pruebas unitarias y de widgets
+├── README.md
+└── CHANGELOG.md
+```
 
-## Configuración
-1. Clonar el repositorio.
-2. Ejecutar `flutter pub get`.
-3. Crear/conectar el proyecto Firebase con FlutterFire CLI.
-4. Registrar Android y conservar `android/app/google-services.json` generado.
-5. Habilitar Authentication por correo/contraseña.
-6. Crear Cloud Firestore y Firebase Storage.
-7. Desplegar las reglas:
+## Requisitos previos y configuración
+1. Flutter compatible con el SDK declarado en `pubspec.yaml` y Android SDK / JDK 17.
+2. Dispositivo Android o emulador con cámara funcional.
+3. Clonar el repositorio y ejecutar:
+   ```bash
+   flutter pub get
+   ```
+4. Configurar Firebase con FlutterFire CLI, registrar la app Android (conservando `android/app/google-services.json` fuera de secretos públicos si corresponde) y habilitar Authentication (correo/contraseña), Cloud Firestore y Firebase Storage.
+5. Desplegar las reglas de seguridad:
    ```bash
    firebase deploy --only firestore:rules,storage
    ```
-8. Ejecutar `flutter run`.
+6. Ejecutar la aplicación:
+   ```bash
+   flutter run
+   ```
 
-No se incluyen contraseñas, credenciales privadas, keystores ni claves de firma.
-
-## Datos
-- `senaleticas/{id}`: id, codigoQR, nombre, descripcion, ubicacionTexto, estadoActual, fechaInstalacion, activa.
-- `inspecciones/{id}`: id, senaleticaId, tecnicoUid, tecnicoEmail, fechaHora, estadoConservacion, observacion, recomendacion, fotoPath, fotoUrl.
-- Fotografías: `inspecciones/{senaleticaId}/{inspeccionId}/evidencia.jpg|png`.
+## Colecciones Firestore y Storage
+- `senaleticas/{id}`: `id`, `codigoQR`, `nombre`, `descripcion`, `ubicacionTexto`, `estadoActual` (`Bueno` | `Regular` | `Malo`), `fechaInstalacion`, `activa`.
+- `inspecciones/{id}`: `id`, `senaleticaId`, `tecnicoUid`, `tecnicoEmail`, `fechaHora`, `estadoConservacion`, `observacion`, `recomendacion`, `fotoPath`, `fotoUrl`.
+- **Firebase Storage:** `inspecciones/{senaleticaId}/{inspeccionId}/evidencia.jpg|png`.
 
 ## Seguridad y permisos
-Las vistas privadas usan `authStateChanges()`. Las reglas exigen sesión para leer y escribir. Los estados de conservación se limitan a Bueno, Regular y Malo. Android requiere permiso de cámara.
+- Las pantallas privadas están protegidas mediante `authStateChanges()`.
+- `firestore.rules` y `storage.rules` exigen usuario autenticado (`request.auth != null`) y validan los campos obligatorios y el estado controlado.
+- `AndroidManifest.xml` declara el permiso `android.permission.CAMERA`.
+- No se incluyen contraseñas, keystores (`*.jks`, `*.keystore`) ni `android/key.properties` en el repositorio.
 
-## Especificaciones
-La metodología SDD está en `specs/`.
-
-## Compilación
+## Compilación APK y AAB firmado
 ```bash
 flutter analyze
 flutter test
 flutter build apk --release
 flutter build appbundle --release
 ```
+La firma release utiliza `android/key.properties` y un keystore externo al repositorio (ver plantilla ficticia en `android/key.properties.example`).
+- APK generado: `build/app/outputs/flutter-apk/app-release.apk`
+- AAB firmado: `build/app/outputs/bundle/release/app-release.aab`
 
-La firma release usa `android/key.properties` y un keystore fuera del repositorio. Ejemplo ficticio: `android/key.properties.example`.
+## Release y flujo de uso
+1. Etiquetar y publicar en GitHub Releases (`v1.0.0`) adjuntando `app-release.apk`: https://github.com/IvoMarinovic10/Tercera-evaluacion/releases/tag/v1.0.0
+2. Flujo principal: Iniciar sesión → Menú técnico → Consultar listado o Escanear QR → Ficha de señalética e historial → Nueva inspección con fotografía.
+3. Notas de versión en [CHANGELOG.md](CHANGELOG.md) y ficha comercial en [docs/store_listing.md](docs/store_listing.md).
 
-## Release
-Crear y publicar:
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-Adjuntar `build/app/outputs/flutter-apk/app-release.apk` al GitHub Release. El AAB firmado se entrega por el medio indicado y debe encontrarse en `build/app/outputs/bundle/release/app-release.aab`.
-
-## Evidencias y uso de IA
-Los archivos SDD, fichas de hitos, plan de pruebas y trazabilidad están en el repositorio. Las capturas reales deben corresponder al dispositivo utilizado y pueden guardarse en `docs/evidence/`. Este proyecto utiliza herramientas de IA como apoyo de implementación y documentación; el autor debe revisar y defender el código.
-
-## Recursos externos
-- Paquetes mantenidos de pub.dev declarados en `pubspec.yaml`.
-- Servicios de Firebase.
-- No se usan imágenes personales ni datos reales.
+## Declaración de autoría, recursos externos y uso de IA
+- **Estudiante:** Ivo Marinovic (Fecha: 27/11/2026)
+- **Herramientas de IA utilizadas:** Gemini y Copilot como apoyo en implementación y documentación SDD, revisado y comprendido por el autor para su defensa individual.
+- **Recursos externos:** Paquetes oficiales de pub.dev declarados en `pubspec.yaml` y servicios de Firebase. No se utilizan imágenes personales ni datos reales en códigos QR.
