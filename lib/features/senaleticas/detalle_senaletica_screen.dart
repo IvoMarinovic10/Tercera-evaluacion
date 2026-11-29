@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/senal_provider.dart';
-import 'crear_inspeccion_screen.dart';
+import '../../data/models/senaletica.dart';
+import '../../shared/providers/senal_provider.dart';
+import '../../shared/widgets/estado_chip.dart';
+import '../inspecciones/crear_inspeccion_screen.dart';
 
 class DetalleSenaleticaScreen extends StatefulWidget {
-  final Map<String, dynamic> senaletica;
+  final Senaletica senaletica;
 
   const DetalleSenaleticaScreen({super.key, required this.senaletica});
 
@@ -21,16 +22,14 @@ class _DetalleSenaleticaScreenState extends State<DetalleSenaleticaScreen> {
   @override
   void initState() {
     super.initState();
-    _estadoActual = widget.senaletica['estadoActual'] ?? 'Sin estado';
+    _estadoActual = widget.senaletica.estadoActual;
     Future.microtask(() {
       if (!mounted) return;
-      context.read<SenalProvider>().cargarInspecciones(widget.senaletica['id']);
+      context.read<SenalProvider>().cargarInspecciones(widget.senaletica.id);
     });
   }
 
-  String _formatearFecha(dynamic timestamp) {
-    if (timestamp is! Timestamp) return 'Sin fecha';
-    final d = timestamp.toDate();
+  String _formatearFecha(DateTime d) {
     final min = d.minute.toString().padLeft(2, '0');
     return '${d.day}/${d.month}/${d.year} ${d.hour}:$min';
   }
@@ -40,7 +39,7 @@ class _DetalleSenaleticaScreenState extends State<DetalleSenaleticaScreen> {
     final provider = context.watch<SenalProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: Text('Ficha ${widget.senaletica['id']}')),
+      appBar: AppBar(title: Text('Ficha ${widget.senaletica.id}')),
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.assignment_add),
         label: const Text('Nueva Inspección'),
@@ -49,7 +48,7 @@ class _DetalleSenaleticaScreenState extends State<DetalleSenaleticaScreen> {
             context,
             MaterialPageRoute(
               builder: (_) =>
-                  CrearInspeccionScreen(senaleticaId: widget.senaletica['id']),
+                  CrearInspeccionScreen(senaleticaId: widget.senaletica.id),
             ),
           );
           if (nuevoEstado != null) {
@@ -69,16 +68,16 @@ class _DetalleSenaleticaScreenState extends State<DetalleSenaleticaScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.senaletica['nombre'] ?? '',
+                      widget.senaletica.nombre,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text('Código: ${widget.senaletica['id']}'),
-                    Text('Ubicación: ${widget.senaletica['ubicacionTexto']}'),
-                    Text('Descripción: ${widget.senaletica['descripcion']}'),
+                    Text('Código: ${widget.senaletica.id}'),
+                    Text('Ubicación: ${widget.senaletica.ubicacionTexto}'),
+                    Text('Descripción: ${widget.senaletica.descripcion}'),
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -86,7 +85,7 @@ class _DetalleSenaleticaScreenState extends State<DetalleSenaleticaScreen> {
                           'Estado actual: ',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        Chip(label: Text(_estadoActual)),
+                        EstadoChip(estado: _estadoActual),
                       ],
                     ),
                   ],
@@ -121,28 +120,44 @@ class _DetalleSenaleticaScreenState extends State<DetalleSenaleticaScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      'Estado: ${insp['estadoConservacion']}',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    Text(_formatearFecha(insp['fechaHora'])),
+                                    EstadoChip(estado: insp.estadoConservacion),
+                                    Text(_formatearFecha(insp.fechaHora)),
                                   ],
                                 ),
-                                Text('Técnico: ${insp['tecnicoEmail']}'),
                                 const SizedBox(height: 4),
-                                Text('Observación: ${insp['observacion']}'),
-                                Text('Recomendación: ${insp['recomendacion']}'),
-                                if (insp['fotoUrl'] != null) ...[
+                                Text('Técnico: ${insp.tecnicoEmail}'),
+                                const SizedBox(height: 4),
+                                Text('Observación: ${insp.observacion}'),
+                                Text('Recomendación: ${insp.recomendacion}'),
+                                if (insp.fotoUrl.isNotEmpty) ...[
                                   const SizedBox(height: 8),
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
                                     child: Image.network(
-                                      insp['fotoUrl'],
+                                      insp.fotoUrl,
                                       height: 160,
                                       width: double.infinity,
                                       fit: BoxFit.cover,
+                                      loadingBuilder: (context, child, progress) {
+                                        if (progress == null) return child;
+                                        return const SizedBox(
+                                          height: 160,
+                                          child: Center(
+                                            child: CircularProgressIndicator(),
+                                          ),
+                                        );
+                                      },
+                                      errorBuilder: (context, error, stack) {
+                                        return Container(
+                                          height: 100,
+                                          color: Colors.grey.shade200,
+                                          child: const Center(
+                                            child: Text(
+                                              'No se pudo cargar la fotografía.',
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     ),
                                   ),
                                 ],

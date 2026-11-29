@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/senal_provider.dart';
-import 'detalle_senaletica_screen.dart';
+import '../../app/theme.dart';
+import '../../shared/providers/senal_provider.dart';
+import '../senaleticas/detalle_senaletica_screen.dart';
 
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});
@@ -32,31 +33,58 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
 
     if (!mounted) return;
 
-    if (senaletica != null) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => DetalleSenaleticaScreen(senaletica: senaletica),
-        ),
-      );
-    } else {
-      await showDialog(
-        context: context,
-        builder: (_) => AlertDialog(
-          title: const Text('QR no encontrado'),
-          content: Text(
-            'No existe ninguna señalética con el código "$valorQR".',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Reintentar'),
-            ),
-          ],
-        ),
+    if (provider.errorMensaje != null) {
+      await _mostrarDialogo(
+        titulo: 'Error de conexión',
+        mensaje: provider.errorMensaje!,
       );
       setState(() => _procesando = false);
+      return;
     }
+
+    if (senaletica == null) {
+      await _mostrarDialogo(
+        titulo: 'QR no encontrado',
+        mensaje: 'No existe ninguna señalética con el código "$valorQR".',
+      );
+      setState(() => _procesando = false);
+      return;
+    }
+
+    if (!senaletica.activa) {
+      await _mostrarDialogo(
+        titulo: 'Señalética inactiva',
+        mensaje: 'La señalética "${senaletica.id}" no se encuentra activa.',
+      );
+      setState(() => _procesando = false);
+      return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DetalleSenaleticaScreen(senaletica: senaletica),
+      ),
+    );
+  }
+
+  Future<void> _mostrarDialogo({
+    required String titulo,
+    required String mensaje,
+  }) {
+    return showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(titulo),
+        content: Text(mensaje),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Reintentar'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -77,7 +105,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                       const Icon(
                         Icons.no_photography,
                         size: 60,
-                        color: Colors.red,
+                        color: SenalVialTheme.estadoMalo,
                       ),
                       const SizedBox(height: 12),
                       const Text(
@@ -101,7 +129,10 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               width: 240,
               height: 240,
               decoration: BoxDecoration(
-                border: Border.all(color: Colors.amber, width: 3),
+                border: Border.all(
+                  color: SenalVialTheme.vialAmber,
+                  width: 3,
+                ),
                 borderRadius: BorderRadius.circular(12),
               ),
             ),

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/senal_provider.dart';
-import 'senaleticas_list_screen.dart';
-import 'qr_scanner_screen.dart';
-import 'crear_senaletica_screen.dart';
+import '../features/qr_scanner/qr_scanner_screen.dart';
+import '../features/senaleticas/crear_senaletica_screen.dart';
+import '../features/senaleticas/senaleticas_list_screen.dart';
+import '../shared/providers/senal_provider.dart';
 import 'acerca_screen.dart';
+import 'theme.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -46,28 +47,28 @@ class HomeScreen extends StatelessWidget {
                     context: context,
                     icono: Icons.list_alt,
                     titulo: 'Señaléticas',
-                    color: const Color.fromARGB(255, 228, 0, 65),
+                    color: SenalVialTheme.asphaltNavy,
                     pantalla: const SenaleticasListScreen(),
                   ),
                   _botonMenu(
                     context: context,
                     icono: Icons.qr_code_scanner,
                     titulo: 'Escanear QR',
-                    color: const Color.fromARGB(255, 0, 231, 134),
+                    color: SenalVialTheme.vialAmber,
                     pantalla: const QrScannerScreen(),
                   ),
                   _botonMenu(
                     context: context,
                     icono: Icons.add_location_alt,
                     titulo: 'Nueva Señalética',
-                    color: Colors.green,
+                    color: SenalVialTheme.estadoBueno,
                     pantalla: const CrearSenaleticaScreen(),
                   ),
                   _botonMenu(
                     context: context,
-                    icono: Icons.settings,
+                    icono: Icons.info_outline,
                     titulo: 'Acerca de',
-                    color: Colors.grey,
+                    color: Colors.blueGrey,
                     pantalla: const AcercaScreen(),
                   ),
                 ],
@@ -87,22 +88,29 @@ class HomeScreen extends StatelessWidget {
     required Widget pantalla,
   }) {
     return InkWell(
+      borderRadius: BorderRadius.circular(12),
       onTap: () {
         Navigator.push(context, MaterialPageRoute(builder: (_) => pantalla));
       },
       child: Card(
         elevation: 3,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icono, size: 48, color: color),
-            const SizedBox(height: 10),
-            Text(
-              titulo,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icono, size: 48, color: color),
+              const SizedBox(height: 10),
+              Text(
+                titulo,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

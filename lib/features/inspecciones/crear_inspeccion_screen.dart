@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/senal_provider.dart';
+import '../../data/models/senaletica.dart';
+import '../../shared/providers/senal_provider.dart';
 
 class CrearInspeccionScreen extends StatefulWidget {
   final String senaleticaId;
@@ -36,7 +37,7 @@ class _CrearInspeccionScreenState extends State<CrearInspeccionScreen> {
       final XFile? imagen = await picker.pickImage(
         source: ImageSource.camera,
         maxWidth: 600,
-        imageQuality: 40, // Comprime la foto para que pese poco en Firestore
+        imageQuality: 40,
       );
 
       if (imagen != null) {
@@ -44,7 +45,7 @@ class _CrearInspeccionScreenState extends State<CrearInspeccionScreen> {
           _fotoCapturada = File(imagen.path);
         });
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -108,11 +109,14 @@ class _CrearInspeccionScreenState extends State<CrearInspeccionScreen> {
                   labelText: 'Estado de conservación',
                   border: OutlineInputBorder(),
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'Bueno', child: Text('Bueno')),
-                  DropdownMenuItem(value: 'Regular', child: Text('Regular')),
-                  DropdownMenuItem(value: 'Malo', child: Text('Malo')),
-                ],
+                items: estadosConservacionPermitidos
+                    .map(
+                      (estado) => DropdownMenuItem(
+                        value: estado,
+                        child: Text(estado),
+                      ),
+                    )
+                    .toList(),
                 onChanged: (valor) {
                   if (valor != null) {
                     setState(() => _estadoConservacion = valor);
@@ -179,7 +183,7 @@ class _CrearInspeccionScreenState extends State<CrearInspeccionScreen> {
                 child: ElevatedButton(
                   onPressed: cargando ? null : _guardarInspeccion,
                   child: cargando
-                      ? const CircularProgressIndicator()
+                      ? const CircularProgressIndicator(color: Colors.white)
                       : const Text('Guardar Inspección'),
                 ),
               ),

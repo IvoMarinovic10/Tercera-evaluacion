@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/senal_provider.dart';
+import '../../app/theme.dart';
+import '../../shared/providers/senal_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -46,7 +47,11 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.traffic, size: 80, color: Colors.amber),
+                Image.asset(
+                  'assets/icon/app_icon.png',
+                  width: 96,
+                  height: 96,
+                ),
                 const SizedBox(height: 12),
                 const Text(
                   'Señal Vial',
@@ -97,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
                       provider.errorMensaje!,
-                      style: const TextStyle(color: Colors.red),
+                      style: const TextStyle(color: SenalVialTheme.estadoMalo),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -108,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: ElevatedButton(
                     onPressed: provider.cargando ? null : _ingresar,
                     child: provider.cargando
-                        ? const CircularProgressIndicator()
+                        ? const CircularProgressIndicator(color: Colors.white)
                         : const Text('Iniciar Sesión'),
                   ),
                 ),

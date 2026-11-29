@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/senal_provider.dart';
-import 'detalle_senaletica_screen.dart';
+import '../../app/theme.dart';
+import '../../shared/providers/senal_provider.dart';
+import '../../shared/widgets/estado_chip.dart';
 import 'crear_senaletica_screen.dart';
+import 'detalle_senaletica_screen.dart';
 
 class SenaleticasListScreen extends StatefulWidget {
   const SenaleticasListScreen({super.key});
@@ -31,12 +33,14 @@ class _SenaleticasListScreenState extends State<SenaleticasListScreen> {
         title: const Text('Señaléticas'),
         actions: [
           IconButton(
+            tooltip: 'Actualizar listado',
             icon: const Icon(Icons.refresh),
             onPressed: () => provider.cargarSenaleticas(),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: 'Nueva señalética',
         onPressed: () {
           Navigator.push(
             context,
@@ -56,16 +60,19 @@ class _SenaleticasListScreenState extends State<SenaleticasListScreen> {
 
     if (provider.errorMensaje != null) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(provider.errorMensaje!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => provider.cargarSenaleticas(),
-              child: const Text('Reintentar'),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(provider.errorMensaje!, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: () => provider.cargarSenaleticas(),
+                child: const Text('Reintentar'),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -83,10 +90,21 @@ class _SenaleticasListScreenState extends State<SenaleticasListScreen> {
         return Card(
           margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           child: ListTile(
-            leading: const Icon(Icons.signpost, color: Colors.amber),
-            title: Text('${item['id']} - ${item['nombre']}'),
-            subtitle: Text(
-              'Ubicación: ${item['ubicacionTexto']}\nEstado: ${item['estadoActual']}',
+            leading: const Icon(
+              Icons.signpost,
+              color: SenalVialTheme.vialAmber,
+            ),
+            title: Text('${item.id} - ${item.nombre}'),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Ubicación: ${item.ubicacionTexto}'),
+                  const SizedBox(height: 4),
+                  EstadoChip(estado: item.estadoActual),
+                ],
+              ),
             ),
             isThreeLine: true,
             trailing: const Icon(Icons.chevron_right),

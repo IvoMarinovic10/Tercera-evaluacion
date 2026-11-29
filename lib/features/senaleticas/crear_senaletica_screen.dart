@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/senal_provider.dart';
+import '../../data/models/senaletica.dart';
+import '../../shared/providers/senal_provider.dart';
 
 class CrearSenaleticaScreen extends StatefulWidget {
   const CrearSenaleticaScreen({super.key});
@@ -131,11 +132,14 @@ class _CrearSenaleticaScreenState extends State<CrearSenaleticaScreen> {
                   labelText: 'Estado actual',
                   border: OutlineInputBorder(),
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'Bueno', child: Text('Bueno')),
-                  DropdownMenuItem(value: 'Regular', child: Text('Regular')),
-                  DropdownMenuItem(value: 'Malo', child: Text('Malo')),
-                ],
+                items: estadosConservacionPermitidos
+                    .map(
+                      (estado) => DropdownMenuItem(
+                        value: estado,
+                        child: Text(estado),
+                      ),
+                    )
+                    .toList(),
                 onChanged: (valor) {
                   if (valor != null) {
                     setState(() => _estadoSeleccionado = valor);
@@ -150,8 +154,8 @@ class _CrearSenaleticaScreenState extends State<CrearSenaleticaScreen> {
                 child: ElevatedButton(
                   onPressed: cargando ? null : _guardar,
                   child: cargando
-                      ? const CircularProgressIndicator()
-                      : const Text('Enviar señaletica'),
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text('Guardar señalética'),
                 ),
               ),
             ],
